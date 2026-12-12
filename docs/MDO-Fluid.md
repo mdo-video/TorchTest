@@ -1,0 +1,2 @@
+# TorchTest — MDO Fluid native adapter
+Uses exactly the shared Native Views source from KelvinMeter 016ad5e438bdf5dde4aaf1894fbc0659b2868001, verified before build. Three sections, common geometry, contrast, controls, copyable report and visible flashing warning. Existing torch levels, PWM engine, frequency, duty and lifecycle unchanged. Same application ID and keystore; version code increased. Visual and hardware tests still required.
