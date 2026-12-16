@@ -91,3 +91,20 @@ if 'versionCode = 2' not in v or 'versionName = "1.1"' not in v:
     raise SystemExit("Version anchor mismatch")
 g.write_text(v.replace('versionCode = 2','versionCode = 3 + (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0)').replace('versionName = "1.1"','versionName = "1.2." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")'))
 print("TorchTest Fluid sections applied; hardware control untouched")
+
+# TorchTest had no application icon in the published manifest. Declare the actual
+# MDO Fluid launcher asset, also used by the catalog for legacy APKs.
+import xml.etree.ElementTree as ET
+ns="http://schemas.android.com/apk/res/android"
+manifest=project/"app/src/main/AndroidManifest.xml"
+ET.register_namespace("android",ns)
+tree=ET.parse(manifest)
+application=tree.getroot().find("application")
+if application is None: raise SystemExit("Missing application manifest")
+drawable=project/"app/src/main/res/drawable/torch_icon.xml"
+drawable.parent.mkdir(parents=True,exist_ok=True)
+shutil.copyfile(Path(__file__).resolve().parents[1]/"design-system/torch_icon.xml",drawable)
+if not application.get("{"+ns+"}icon"):
+    application.set("{"+ns+"}icon","@drawable/torch_icon")
+    tree.write(manifest,encoding="utf-8",xml_declaration=True)
+print("TorchTest launcher icon declared")
